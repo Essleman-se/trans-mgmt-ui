@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Routes, Route, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import BookingPage from './components/booking/BookingPage'
 import './App.css'
 import Header from './components/header/Header'
 import Main from './components/main/Main'
@@ -106,6 +107,24 @@ function RedirectHandler() {
   );
 }
 
+interface MainSiteLayoutProps {
+  isAuthenticated: boolean
+  onLogout: () => void
+}
+
+/** Standard site chrome (Mic_User bar + navbar + footer). */
+function MainSiteLayout({ isAuthenticated, onLogout }: MainSiteLayoutProps) {
+  return (
+    <div className="flex min-h-screen flex-col bg-gray-50">
+      <Header isAuthenticated={isAuthenticated} onLogout={onLogout} />
+      <main className="flex-1 pt-[5.75rem]">
+        <Outlet />
+      </main>
+      <Footer isAuthenticated={isAuthenticated} />
+    </div>
+  )
+}
+
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(
     () => Boolean(localStorage.getItem('token') && localStorage.getItem('userEmail')),
@@ -125,29 +144,35 @@ function App() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50">
-      <Header isAuthenticated={isAuthenticated} onLogout={handleLogout} />
-      <main className="flex-1 pt-[5.75rem]">
-        <Routes>
+    <Routes>
+      <Route
+        element={
+          <MainSiteLayout
+            isAuthenticated={isAuthenticated}
+            onLogout={handleLogout}
+          />
+        }
+      >
+        <Route path="/book" element={<BookingPage />} />
         <Route path="/" element={<Main isAuthenticated={isAuthenticated} />} />
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login onLoginSuccess={handleLogin} />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
-        <Route 
-          path="/oauth2/callback" 
-          element={<OAuth2Callback onLoginSuccess={handleLogin} />} 
+        <Route
+          path="/oauth2/callback"
+          element={<OAuth2Callback onLoginSuccess={handleLogin} />}
         />
-        <Route 
-          path="/user-account" 
+        <Route
+          path="/user-account"
           element={
             isAuthenticated ? (
               <UserAccount isAuthenticated={isAuthenticated} />
             ) : (
               <Navigate to="/login" replace />
             )
-          } 
+          }
         />
         <Route
           path="/admin/users"
@@ -166,14 +191,19 @@ function App() {
             )
           }
         />
-        <Route path="/about" element={<div className="p-8"><h1 className="text-3xl font-bold">About</h1><p className="mt-4">About page coming soon...</p></div>} />
+        <Route
+          path="/about"
+          element={
+            <div className="p-8">
+              <h1 className="text-3xl font-bold">About</h1>
+              <p className="mt-4">About page coming soon...</p>
+            </div>
+          }
+        />
         <Route path="/contact" element={<ContactUs variant="page" />} />
-        {/* Catch-all route for index.html redirects - handles OAuth2 and email verification */}
         <Route path="/index.html" element={<RedirectHandler />} />
-        </Routes>
-      </main>
-      <Footer isAuthenticated={isAuthenticated} />
-    </div>
+      </Route>
+    </Routes>
   )
 }
 

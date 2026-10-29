@@ -23,6 +23,7 @@ const Navbar = ({ isAuthenticated = false, onLogout }: NavbarProps) => {
 
   const navItems = [
     { label: 'Home', path: '/' },
+    { label: 'Book a ride', path: '/book' },
     { label: 'About', path: '/about' },
     { label: 'Contact', path: '/contact' },
   ];
