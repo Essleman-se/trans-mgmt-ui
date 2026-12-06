@@ -1,5 +1,6 @@
 import type { BookingWizardFormState } from '../../types/bookingWizard';
 import { buildPickupDateTime } from './validateStep1';
+import BookingMapView from './BookingMapView';
 
 interface BookingSummaryPanelProps {
   form: BookingWizardFormState;
@@ -26,9 +27,6 @@ function formatWhen(form: BookingWizardFormState): string {
 }
 
 const BookingSummaryPanel = ({ form, showTripSummary = true }: BookingSummaryPanelProps) => {
-  const hasAnyLocation =
-    form.pickupLocation.trim().length > 0 || form.dropoffLocation.trim().length > 0;
-
   const headerTitle = form.hourly
     ? 'CREATE NEW RESERVATION (HOURLY)'
     : 'CREATE NEW RESERVATION (TRANSFER)';
@@ -39,20 +37,38 @@ const BookingSummaryPanel = ({ form, showTripSummary = true }: BookingSummaryPan
         {headerTitle}
       </div>
 
-      {showTripSummary ? (
-        <div className="flex flex-1 flex-col gap-3 p-4 text-sm">
-          <dl className="space-y-2 border-b border-neutral-200 pb-3 text-neutral-800">
+      <div className="flex min-h-0 flex-1 flex-col gap-3 p-4 text-sm">
+        {showTripSummary ? (
+          <dl className="shrink-0 space-y-2 border-b border-neutral-200 pb-3 text-neutral-800">
             <div>
               <dt className="text-xs font-semibold uppercase text-neutral-500">When</dt>
               <dd>{formatWhen(form)}</dd>
             </div>
             <div>
               <dt className="text-xs font-semibold uppercase text-neutral-500">Pickup</dt>
-              <dd>{form.pickupLocation.trim() || '—'}</dd>
+              <dd>
+                {form.pickupLocation.trim() || '—'}
+                {form.pickupKind === 'AIRPORT' &&
+                  (form.pickupAirline.trim() || form.pickupFlightNumber.trim()) && (
+                    <span className="mt-0.5 block text-[10px] font-normal text-neutral-600">
+                      {[form.pickupAirline, form.pickupFlightNumber].filter(Boolean).join(' ')}
+                      {form.pickupArrivalTime ? ` · Arr ${form.pickupArrivalTime}` : ''}
+                    </span>
+                  )}
+              </dd>
             </div>
             <div>
               <dt className="text-xs font-semibold uppercase text-neutral-500">Drop-off</dt>
-              <dd>{form.dropoffLocation.trim() || '—'}</dd>
+              <dd>
+                {form.dropoffLocation.trim() || '—'}
+                {form.dropoffKind === 'AIRPORT' &&
+                  (form.dropoffAirline.trim() || form.dropoffFlightNumber.trim()) && (
+                    <span className="mt-0.5 block text-[10px] font-normal text-neutral-600">
+                      {[form.dropoffAirline, form.dropoffFlightNumber].filter(Boolean).join(' ')}
+                      {form.dropoffDepartureTime ? ` · Dep ${form.dropoffDepartureTime}` : ''}
+                    </span>
+                  )}
+              </dd>
             </div>
             {form.stops.length > 0 && (
               <div>
@@ -70,20 +86,31 @@ const BookingSummaryPanel = ({ form, showTripSummary = true }: BookingSummaryPan
                 <dd>{form.vehicleTypeLabel || form.vehicleType}</dd>
               </div>
             )}
+            {(form.guestFirstName.trim() || form.guestLastName.trim()) && (
+              <div>
+                <dt className="text-xs font-semibold uppercase text-neutral-500">Contact</dt>
+                <dd>
+                  {[form.guestFirstName, form.guestLastName].filter(Boolean).join(' ').trim() || '—'}
+                </dd>
+              </div>
+            )}
+            {form.guestEmail.trim() && (
+              <div>
+                <dt className="text-xs font-semibold uppercase text-neutral-500">Email</dt>
+                <dd>{form.guestEmail.trim()}</dd>
+              </div>
+            )}
+            {form.guestPhone.trim() && (
+              <div>
+                <dt className="text-xs font-semibold uppercase text-neutral-500">Phone</dt>
+                <dd>{form.guestPhone.trim()}</dd>
+              </div>
+            )}
           </dl>
-          <div className="flex flex-1 items-center justify-center px-4 text-center text-sm text-neutral-400">
-            {hasAnyLocation
-              ? 'Map preview (Mapbox in step B6)'
-              : 'Map will be loaded once you specify any location...'}
-          </div>
-        </div>
-      ) : (
-        <div className="flex flex-1 items-center justify-center px-6 py-12 text-center text-sm text-neutral-400">
-          {hasAnyLocation
-            ? 'Map preview (Mapbox in step B6)'
-            : 'Map will be loaded once you specify any location...'}
-        </div>
-      )}
+        ) : null}
+
+        <BookingMapView form={form} className="min-h-[260px] w-full flex-1 lg:min-h-[320px]" />
+      </div>
     </aside>
   );
 };

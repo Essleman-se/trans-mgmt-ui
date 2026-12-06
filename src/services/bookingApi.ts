@@ -7,6 +7,8 @@ import type {
   CreateBookingRequest,
   VehicleTypeOption,
 } from '../types/booking';
+import type { BookingWizardFormState } from '../types/bookingWizard';
+import { buildCreateBookingRequest } from './buildCreateBookingRequest';
 
 async function parseJsonResponse<T>(response: Response): Promise<T> {
   if (isAuthRedirectResponse(response)) {
@@ -57,7 +59,7 @@ export async function fetchVehicleTypes(): Promise<VehicleTypeOption[]> {
   }
 }
 
-/** POST /api/bookings — guest (no JWT) or logged-in user. */
+/** POST /api/bookings — creates booking; returns checkoutUrl for Stripe Checkout redirect. */
 export async function createBooking(data: CreateBookingRequest): Promise<Booking> {
   try {
     const response = await fetch(getApiUrl('/api/bookings'), {
@@ -71,6 +73,11 @@ export async function createBooking(data: CreateBookingRequest): Promise<Booking
   } catch (err) {
     rethrowNetworkError(err);
   }
+}
+
+/** Build API payload from wizard state and POST /api/bookings (no Stripe). */
+export async function submitBookingFromWizard(state: BookingWizardFormState): Promise<Booking> {
+  return createBooking(buildCreateBookingRequest(state));
 }
 
 /** GET /api/bookings — USER: own; ADMIN: all. */

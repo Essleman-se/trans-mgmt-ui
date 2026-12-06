@@ -20,15 +20,27 @@ export interface BookingWizardFormState {
   tripDurationMins: number;
   pickupKind: LocationKind;
   pickupLocation: string;
+  pickupAirline: string;
+  pickupFlightNumber: string;
+  /** HH:mm — flight arrival when pickup is an airport. */
+  pickupArrivalTime: string;
   /** Intermediate stops between pickup and dropoff (order preserved). */
   stops: BookingWaypoint[];
   dropoffKind: LocationKind;
   dropoffLocation: string;
+  dropoffAirline: string;
+  dropoffFlightNumber: string;
+  /** HH:mm — flight departure when dropoff is an airport. */
+  dropoffDepartureTime: string;
   passengerCount: number;
   luggageCount: number;
   vehicleType: VehicleTypeCode | null;
   /** Display label from GET /vehicle-types when user selects a card. */
   vehicleTypeLabel: string;
+  guestFirstName: string;
+  guestLastName: string;
+  guestEmail: string;
+  guestPhone: string;
 }
 
 export type Step1FieldErrors = Partial<
@@ -38,7 +50,11 @@ export type Step1FieldErrors = Partial<
     | 'tripDuration'
     | 'pickupLocation'
     | 'dropoffLocation'
-    | 'passengerCount',
+    | 'passengerCount'
+    | 'pickupAirline'
+    | 'pickupFlightNumber'
+    | 'dropoffAirline'
+    | 'dropoffFlightNumber',
     string
   >
 > & {
@@ -46,3 +62,7 @@ export type Step1FieldErrors = Partial<
 };
 
 export type Step2FieldErrors = Partial<Record<'vehicleType', string>>;
+
+export type Step3FieldErrors = Partial<
+  Record<'guestFirstName' | 'guestLastName' | 'guestEmail' | 'guestPhone' | 'payment', string>
+>;

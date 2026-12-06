@@ -7,6 +7,7 @@ import LocationFields from './LocationFields';
 interface Step1WhereWhenProps {
   form: BookingWizardFormState;
   errors: Step1FieldErrors;
+  mapProximity?: { longitude: number; latitude: number };
   onChange: (patch: Partial<BookingWizardFormState>) => void;
 }
 
@@ -193,7 +194,7 @@ function updateStop(
   return stops.map((stop) => (stop.id === id ? { ...stop, ...patch } : stop));
 }
 
-const Step1WhereWhen = ({ form, errors, onChange }: Step1WhereWhenProps) => {
+const Step1WhereWhen = ({ form, errors, mapProximity, onChange }: Step1WhereWhenProps) => {
   const canAddStop = form.stops.length < MAX_BOOKING_STOPS;
 
   const addStop = () => {
@@ -206,7 +207,7 @@ const Step1WhereWhen = ({ form, errors, onChange }: Step1WhereWhenProps) => {
   };
 
   return (
-    <div className="space-y-3 p-3 sm:p-4">
+    <div className="relative z-10 space-y-3 overflow-visible p-3 sm:p-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <RideNowToggle rideNow={form.rideNow} onChange={(rideNow) => onChange({ rideNow })} />
         <ServiceToggle hourly={form.hourly} onChange={(hourly) => onChange({ hourly })} />
@@ -286,7 +287,35 @@ const Step1WhereWhen = ({ form, errors, onChange }: Step1WhereWhenProps) => {
                 kind={form.pickupKind}
                 value={form.pickupLocation}
                 error={errors.pickupLocation}
-                onKindChange={(pickupKind) => onChange({ pickupKind })}
+                proximity={mapProximity}
+                airportRole="pickup"
+                airline={form.pickupAirline}
+                flightNumber={form.pickupFlightNumber}
+                flightTime={form.pickupArrivalTime}
+                airportErrors={{
+                  airline: errors.pickupAirline,
+                  flightNumber: errors.pickupFlightNumber,
+                }}
+                onAirportChange={(patch) => {
+                  onChange({
+                    ...(patch.airline !== undefined ? { pickupAirline: patch.airline } : {}),
+                    ...(patch.flightNumber !== undefined
+                      ? { pickupFlightNumber: patch.flightNumber }
+                      : {}),
+                    ...(patch.flightTime !== undefined
+                      ? { pickupArrivalTime: patch.flightTime }
+                      : {}),
+                  });
+                }}
+                onKindChange={(pickupKind) =>
+                  onChange({
+                    pickupKind,
+                    pickupLocation: '',
+                    pickupAirline: '',
+                    pickupFlightNumber: '',
+                    pickupArrivalTime: '',
+                  })
+                }
                 onValueChange={(pickupLocation) => onChange({ pickupLocation })}
               />
 
@@ -299,8 +328,9 @@ const Step1WhereWhen = ({ form, errors, onChange }: Step1WhereWhenProps) => {
                   kind={stop.kind}
                   value={stop.location}
                   error={errors.stopLocations?.[stop.id]}
+                  proximity={mapProximity}
                   onKindChange={(kind) =>
-                    onChange({ stops: updateStop(form.stops, stop.id, { kind }) })
+                    onChange({ stops: updateStop(form.stops, stop.id, { kind, location: '' }) })
                   }
                   onValueChange={(location) =>
                     onChange({ stops: updateStop(form.stops, stop.id, { location }) })
@@ -315,20 +345,50 @@ const Step1WhereWhen = ({ form, errors, onChange }: Step1WhereWhenProps) => {
                 kind={form.dropoffKind}
                 value={form.dropoffLocation}
                 error={errors.dropoffLocation}
-                onKindChange={(dropoffKind) => onChange({ dropoffKind })}
+                proximity={mapProximity}
+                airportRole="dropoff"
+                airline={form.dropoffAirline}
+                flightNumber={form.dropoffFlightNumber}
+                flightTime={form.dropoffDepartureTime}
+                airportErrors={{
+                  airline: errors.dropoffAirline,
+                  flightNumber: errors.dropoffFlightNumber,
+                }}
+                onAirportChange={(patch) => {
+                  onChange({
+                    ...(patch.airline !== undefined ? { dropoffAirline: patch.airline } : {}),
+                    ...(patch.flightNumber !== undefined
+                      ? { dropoffFlightNumber: patch.flightNumber }
+                      : {}),
+                    ...(patch.flightTime !== undefined
+                      ? { dropoffDepartureTime: patch.flightTime }
+                      : {}),
+                  });
+                }}
+                onKindChange={(dropoffKind) =>
+                  onChange({
+                    dropoffKind,
+                    dropoffLocation: '',
+                    dropoffAirline: '',
+                    dropoffFlightNumber: '',
+                    dropoffDepartureTime: '',
+                  })
+                }
                 onValueChange={(dropoffLocation) => onChange({ dropoffLocation })}
               />
             </div>
           </div>
-          <button
-            type="button"
-            className="mt-2 ml-auto block text-[10px] font-bold tracking-wide text-neutral-900 underline decoration-neutral-900 underline-offset-2 hover:text-neutral-700 disabled:cursor-not-allowed disabled:text-neutral-400 disabled:no-underline"
-            disabled={!canAddStop}
-            onClick={addStop}
-          >
-            + ADD STOP
-            {!canAddStop ? ` (max ${MAX_BOOKING_STOPS})` : ''}
-          </button>
+          <div className="mt-2 ml-auto w-full min-w-[140px] max-w-[220px] shrink-0 sm:w-[46%]">
+            <button
+              type="button"
+              className="ml-auto block text-[10px] font-bold tracking-wide text-neutral-900 underline decoration-neutral-900 underline-offset-2 hover:text-neutral-700 disabled:cursor-not-allowed disabled:text-neutral-400 disabled:no-underline"
+              disabled={!canAddStop}
+              onClick={addStop}
+            >
+              + ADD STOP
+              {!canAddStop ? ` (max ${MAX_BOOKING_STOPS})` : ''}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -341,9 +401,10 @@ const Step1WhereWhen = ({ form, errors, onChange }: Step1WhereWhenProps) => {
           onChange={(passengerCount) => onChange({ passengerCount })}
           error={errors.passengerCount}
         />
-        <div className="ml-auto shrink-0 sm:max-w-[220px] sm:w-[46%]">
+        <div className="ml-auto w-full min-w-[140px] max-w-[220px] shrink-0 sm:w-[46%]">
           <NumberStepper
             label="Bags"
+            fullWidth
             value={form.luggageCount}
             min={0}
             onChange={(luggageCount) => onChange({ luggageCount })}

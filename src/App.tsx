@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Routes, Route, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import BookingPage from './components/booking/BookingPage'
+import BookingSuccessPage from './components/booking/BookingSuccessPage'
 import './App.css'
 import Header from './components/header/Header'
 import Main from './components/main/Main'
@@ -154,6 +155,7 @@ function App() {
         }
       >
         <Route path="/book" element={<BookingPage />} />
+        <Route path="/book/success" element={<BookingSuccessPage />} />
         <Route path="/" element={<Main isAuthenticated={isAuthenticated} />} />
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login onLoginSuccess={handleLogin} />} />

@@ -48,6 +48,20 @@ describe('validateStep1', () => {
     expect(errors.tripDuration).toBeDefined();
   });
 
+  it('requires airline and flight number for airport pickup', () => {
+    const form = {
+      ...createInitialBookingWizardState(),
+      pickupDate: '2026-10-20',
+      pickupTime: '10:00',
+      pickupKind: 'AIRPORT' as const,
+      pickupLocation: 'SEA',
+      dropoffLocation: 'Hotel',
+    };
+    const errors = validateStep1(form);
+    expect(errors.pickupAirline).toBeDefined();
+    expect(errors.pickupFlightNumber).toBeDefined();
+  });
+
   it('flags empty intermediate stops', () => {
     const form = {
       ...createInitialBookingWizardState(),

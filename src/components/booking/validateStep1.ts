@@ -23,8 +23,26 @@ export function validateStep1(state: BookingWizardFormState): Step1FieldErrors {
     errors.pickupLocation = 'Enter a pickup location.';
   }
 
+  if (state.pickupKind === 'AIRPORT') {
+    if (!state.pickupAirline.trim()) {
+      errors.pickupAirline = 'Select an airline.';
+    }
+    if (!state.pickupFlightNumber.trim()) {
+      errors.pickupFlightNumber = 'Enter a flight number.';
+    }
+  }
+
   if (!state.dropoffLocation.trim()) {
     errors.dropoffLocation = 'Enter a drop-off location.';
+  }
+
+  if (state.dropoffKind === 'AIRPORT') {
+    if (!state.dropoffAirline.trim()) {
+      errors.dropoffAirline = 'Select an airline.';
+    }
+    if (!state.dropoffFlightNumber.trim()) {
+      errors.dropoffFlightNumber = 'Enter a flight number.';
+    }
   }
 
   for (const stop of state.stops) {
